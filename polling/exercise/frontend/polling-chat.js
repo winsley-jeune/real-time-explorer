@@ -32,21 +32,26 @@ async function postNewMsg(user, text) {
 
   
 }
-
+  let failedTries;
 async function getNewMsgs() {
   let json ;
   try {
     const res = await fetch('/poll');
+    if(res.status>=400){
+      throw new Error("Request did not succeed: " + res.status)
+    }
+  
     json= await res.json();
+    allChat= json.msg;
+    render();
+  failedTries =0;
 
   } catch (e) {
     console.log("polling Error", e)
-    
+     failedTries ++;
   } 
 
-  allChat= json.msg;
-  render();
-  setTimeout(getNewMsgs,INTERVAL)
+  
 
 }
 
@@ -63,5 +68,16 @@ function render() {
 const template = (user, msg) =>
   `<li class="collection-item"><span class="badge">${user}</span>${msg}</li>`;
 
+
+const BACKOFF =5000;
+let timeToMAkeNextRequest =0;
+async function rafTimer(time){
+  if(timeToMAkeNextRequest <= time){
+    await getNewMsgs();
+    timeToMAkeNextRequest = time + INTERVAL + (failedTries * BACKOFF);
+  }
+  requestAnimationFrame(rafTimer);
+}
+
 // make the first request
-getNewMsgs();
+requestAnimationFrame(rafTimer);

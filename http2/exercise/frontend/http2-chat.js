@@ -32,11 +32,43 @@ async function postNewMsg(user, text) {
 }
 
 async function getNewMsgs() {
-  /*
-   *
-   * code goes here
-   *
-   */
+  let reader;
+  const utf8Decoder=new TextDecoder("utf-8");
+  try {
+    const res = await fetch("/msgs");
+     reader = res.body.getReader();
+    
+  } catch (error) {
+    console.error("cnnection error ", error)
+    
+  }
+  presence.innerText ='🟢';
+
+  let readerResponse;
+  let done;
+  do{
+     try {
+    readerResponse = await reader.read();
+    
+  } catch (error) {
+    console.log("error while reading the stream", error)
+    presence.innerText ='🔴';
+    
+  }
+  const chunk = utf8Decoder.decode(readerResponse.value, {stream: true});
+  done =readerResponse.done;
+  if(chunk){
+    try{
+      const json = JSON.parse(chunk);
+      allChat=json.msg;
+      render()
+    }catch(e){
+      console.log("Parse error",e)
+    }
+  }
+  }while(!done)
+    presence.innerText ='🔴';
+ 
 }
 
 function render() {

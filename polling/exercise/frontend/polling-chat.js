@@ -34,7 +34,7 @@ async function postNewMsg(user, text) {
 }
   let failedTries;
 async function getNewMsgs() {
-  let json ;
+  let json;
   try {
     const res = await fetch('/poll');
     if(res.status>=400){
@@ -44,7 +44,7 @@ async function getNewMsgs() {
     json= await res.json();
     allChat= json.msg;
     render();
-  failedTries =0;
+    failedTries =0;
 
   } catch (e) {
     console.log("polling Error", e)

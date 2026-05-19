@@ -1,1 +1,1 @@
-long pulling is basically ask a server every amount of time but set time is very bad technic to do it , lets sa you want to hit a specific endpoint every 5 second but your backend take 6 second to process the requestthats. or lets says your have 10k users that mean 10k request every 5 seconds that automatically mean you are DDS yourself
+https://chatgpt.com/share/6a0ccefd-4f28-83ea-8bfd-a159596810c6

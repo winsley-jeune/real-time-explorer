@@ -1,5 +1,5 @@
 import http2 from "http2";
-import fs from "fs";
+import fs, { write } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import handler from "serve-handler";
@@ -46,8 +46,11 @@ server .on("stream", (stream,headers) =>{
       "content-type": "text/plain; charset= utf-8"
     })
     stream.write(JSON.stringify({msg: getMsgs()}));
+    connections.push(stream);
+
     stream.on("close", ()=>{
-      console.log("disconnected" + stream.id)
+      console.log("disconnected" + stream.id);
+      connections= connections.filter(s=> s!= stream)
     })
   }
 })
@@ -70,11 +73,13 @@ server.on("request", async (req, res) => {
     const data = Buffer.concat(buffers).toString();
     const { user, text } = JSON.parse(data);
 
-    /*
-     *
-     * some code goes here
-     *
-     */
+    msg.push({
+      user, text,time:Date.now(),
+    });
+    res.end();
+    connections.forEach((stream)=>{
+      stream.write(JSON.stringify({msg:getMsgs()}));
+    })
   }
 });
 
